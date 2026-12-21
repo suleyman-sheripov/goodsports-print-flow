@@ -52,7 +52,7 @@ else paint({...v,x:v.x+dx,y:v.y+dy})
 points.set(e.pointerId,[e.clientX,e.clientY])})
 for(const t of ['pointerup','pointercancel'])window.addEventListener(t,e=>points.delete(e.pointerId))
 board.addEventListener('wheel',e=>{if(engine)return;e.preventDefault();zoomTo(v.zoom*Math.exp(-e.deltaY*.0016),e.clientX,e.clientY-bounds().top)},{passive:false})
-window.addEventListener('resize',()=>home())
+let lastSize=innerWidth;window.addEventListener('resize',()=>{if(Math.abs(innerWidth-lastSize)>80){home();lastSize=innerWidth}else paint(v)})
 window.addEventListener('keydown',e=>{if(modal.open||e.ctrlKey||e.metaKey)return
 if(e.key==='0')home(true);if(e.key==='Home')home()
 if(e.key==='+'||e.key==='=')zoomTo(v.zoom*1.2)
@@ -69,3 +69,4 @@ else if(act==='fit')home(true,320)
 else if(act==='plus'||act==='minus')zoomTo(v.zoom*(act==='plus'?1.25:.8))
 else if(act)action(act,a)
 })
+

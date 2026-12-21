@@ -19,7 +19,7 @@ fresh();route=routes.findIndex(r=>r[3].includes(id));if(id==='08'||id==='11')rou
 if(['04','11','07'].includes(id)){s.cart=[0,1,3];if(id==='11')s.count=12}
 if(id==='10'){s.cart=[2];s.sku=2}mode=id;render()
 }
-function go(id){back.push(mode);mode=id;notice='';render()}
+function go(id){s.proof='';back.push(mode);mode=id;notice='';render()}
 const sum=a=>a.reduce((b,i)=>b+cost[i],0)
 const chip=(a,t)=>btn(a,t,'link')
 const meta='<div class="meta">5–7 рабочих дней <span>·</span> 100% предоплата</div>'
@@ -29,7 +29,7 @@ function shop(old=false){return '<div class="shophead"><img src="logo.svg" alt="
 '<div class="shopgrid">'+short.map((name,i)=>'<div class="sale">'+btn('sku'+i,pic(i)+'<strong>'+name+'</strong>','product')+'<b>'+cash(cost[i])+'</b>'+btn('fast'+i,'В корзину','primary')+'</div>').join('')+'</div>'+(old?'<h3>DTF-печать</h3><p>Нанесение номера и фамилии, герба команды и рекламы спонсора на форму.</p>':'')+'</div>'}
 function service(){
 let i=s.sku,choose=mode==='02',explain=['Нужен оригинал герба в хорошем качестве. Фото с телефона и скриншоты не подходят.','Укажите номер, размер и цвет. Приложите шрифт или переведите цифры в кривые.','Укажите номер и размер для шорт. Проверьте цвет цифр и шрифт.','Проверьте написание фамилии. Приложите шрифт или переведите текст в кривые.','Нужен качественный оригинал логотипа спонсора. Лучше в векторе.','Укажите размер герба для шорт. Приложите качественный оригинал логотипа.'][i]
-return '<div class="duo">'+(choose?'<div><h3>Выберите нанесение</h3><div class="choicegrid">'+short.map((x,j)=>btn('pick'+j,pic(j)+x,j===i?'chosen':'')).join('')+'</div></div>':'<div class="photo">'+pic(i)+'<div class="thumbs">'+short.map((t,j)=>btn('pick'+j,pic(j),j===i?'chosen':'')).join('')+'</div>')+
+return '<div class="duo">'+(choose?'<div><h3>Выберите нанесение</h3><div class="choicegrid">'+short.map((x,j)=>btn('pick'+j,pic(j)+x,j===i?'chosen':'')).join('')+'</div></div>':'<div class="photo">'+pic(i)+'<div class="thumbs">'+short.map((t,j)=>btn('pick'+j,pic(j),j===i?'chosen':'')).join('')+'</div></div>')+
 '<div class="desc"><h2>'+titles[i]+'</h2>'+meta+'<p>'+brief+'</p>'+
 (choose?hint('<b>Что подготовить</b><p>'+explain+'</p>'):'<h3>Что у вас уже есть?</h3><div class="pair">'+btn('photo','Фото или скриншот',s.answer==='photo'?'chosen':'','photo')+btn('ready','Готовый макет',s.answer==='ready'?'chosen':'','file')+'</div>'+
 (s.answer?hint(s.answer==='photo'?'Фото и скриншоты не подходят. Нужен исходный файл в хорошем качестве. '+chip('compare','Сравнить качество'):explain+' '+chip('check','Проверить формат')):''))+
@@ -54,9 +54,16 @@ function cart(){
 let a=selected(),t=tasks(),done=t.filter(x=>s.done.has(x)).length
 return '<div class="duo"><div class="receipt"><h3>Ваш заказ</h3>'+a.map(i=>'<div class="row">'+pic(i)+short[i]+' × '+s.count+'<b>'+cash(cost[i]*s.count)+'</b></div>').join('')+'<div class="money">Итого <strong>'+cash(sum(a)*s.count)+'</strong></div>'+meta+chip('edit',s.count>1?'Изменить состав':'Добавить услугу')+'</div><div class="desc"><h2>Что подготовить?</h2><p>'+brief+'</p><strong>Готово '+done+' из '+t.length+'</strong><progress max="'+t.length+'" value="'+done+'"></progress><div>'+t.map((item,i)=>btn('done'+i,'<span class="box">'+(s.done.has(item)?ic('tick'):'')+'</span>'+item,'rowbtn')).join('')+'</div>'+chip('memo','Открыть памятку')+rules()+'</div></div>'}
 function memo(){return '<div class="memo"><h2>Памятка к заказу</h2><p>'+selected().map(i=>short[i]+' × '+s.count).join(' · ')+'</p><ul>'+tasks().map(x=>'<li>'+x+'</li>').join('')+'</ul>'+btn('save','Скачать памятку (.txt)','dark','file')+ruleText+'</div>'}
-function proof(){return '<div class="duo"><div class="photo">'+pic(1)+'</div><div class="desc"><label>Учебный пример · номер на спине</label><h2>Сверьте номер</h2><p>Для примера взяли отдельную заявку с переставленными цифрами. Сравните её с макетом слева или сверху.</p><div class="money receipt">В заявке <strong>01</strong></div><p>После подтверждения исправить опечатки нельзя.</p><div class="pair">'+btn('wrong','Есть ошибка','dark')+btn('approve','Всё верно')+'</div>'+(s.proof?hint(s.proof):'')+'</div></div>'}
+function proof(){
+const a=selected(),i=a.includes(s.proofSku)?s.proofSku:a.includes(1)?1:a[0]
+const [what,want,seen]=[
+ ['цвет герба','Белый','Лаймовый'],['номер','01','10'],['номер','01','10'],['фамилию','ГРЕС','ГРЕСЬ'],['надпись','СПОНСОР КЛУБА','СПОНСОР КОМАНДЫ'],['цвет герба','Белый','Лаймовый']
+][i]
+const result=s.proof?hint((s.proof==='wrong'?'Верно. ':'Проверьте ещё раз. ')+'В заявке «'+want+'», на макете «'+seen+'». Сообщите о расхождении до подтверждения.'):''
+return (a.length>1?'<div class="steps">'+a.map(j=>btn('proof'+j,short[j],j===i?'dark':'secondary')).join('')+'</div>':'')+'<div class="duo"><div class="photo">'+pic(i)+'</div><div class="desc"><label>Учебный пример · '+short[i]+'</label><h2>Сверьте '+what+'</h2><p>Сравните пример заявки с изображением. Найдите расхождение до печати.</p><div class="money receipt">В заявке <strong>'+want+'</strong></div><p>После подтверждения исправить опечатки нельзя.</p><div class="pair">'+btn('wrong','Есть ошибка','dark')+btn('approve','Всё верно')+'</div>'+result+'</div></div>'}
 function fast(){return '<div class="duo"><div class="photo">'+pic(s.sku)+'</div><div class="desc"><label>Добавлено в корзину</label><h2>'+titles[s.sku]+'</h2>'+hint(brief)+meta+rules()+next('basket','Перейти в корзину')+chip('edit','Продолжить выбор')+'</div></div>'}
 const screens={'09':()=>shop(false),'01':service,'02':service,'03':quality,'04':cart,'06':checkFile,'07':proof,'08':team,'10':fast,'11':memo}
+
 function render(){
 let [title,sub,badge,issue,solution,risk]=items[mode],ids=routes[route][3],idx=ids.indexOf(mode)
 const loc={'09':'Страница «Нанесение»','01':'Нажатие на услугу в каталоге','02':'Замена страницы «Нанесение»','03':'Карточка → Фото или скриншот','04':'После добавления услуги','06':'Карточка → Готовый макет','07':'После оформления заказа','08':'Замена каталога для команды','10':'Каталог → В корзину','11':'Корзина → Открыть памятку'}
@@ -86,14 +93,15 @@ if(a==='browse')return $('upload').click()
 if(a.startsWith('sel')){s.sel=s.sel.includes(i)?s.sel.filter(x=>x!==i):[...s.sel,i];notice=''}
 if(a==='less'||a==='more')s.n=Math.min(999,Math.max(1,s.n+(a==='more'?1:-1)))
 if(a==='squad'||(mode==='08'&&a==='next')){if(!s.sel.length){$('err').textContent='Выберите хотя бы одну услугу.';return}s.cart=[...s.sel];s.count=s.n;return go('04')}
-if(a==='edit'){route=s.count>1?3:0;return go(s.count>1?'08':'09')}
+if(a==='edit'){route=route===3||s.count>1?3:0;return go(route===3?'08':'09')}
 if(a==='add'||a==='basket'){add();return go('04')}
 if(a.startsWith('done')){let t=tasks()[i];s.done.has(t)?s.done.delete(t):s.done.add(t)}
 if(a==='memo')return go('11')
 if(a==='save'){
 let text=modal.querySelector('.memo').innerText.replace('Скачать памятку (.txt)','')
 let l=document.createElement('a');l.href=URL.createObjectURL(new Blob(['\uFEFF',text],{type:'text/plain;charset=utf-8'}));l.download='GoodSports.txt';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),2000);return}
-if(a==='wrong'||a==='approve')s.proof=a==='wrong'?'Верно. В заявке 01, на макете 10. Укажите расхождение до печати.':'Проверьте ещё раз. В заявке 01, на макете 10. Демо ничего не подтверждает.'
+if(a.startsWith('proof')){s.proofSku=i;s.proof=''}
+if(a==='wrong'||a==='approve')s.proof=a
 if(a==='next'){let ids=routes[route][3],idx=ids.indexOf(mode),id=idx===-1?'07':ids[idx+1]||'07';if(id==='04'||id==='10')add();return go(id)}
 let y=modal.querySelector('.scroll')?.scrollTop||0;render();modal.querySelector('.scroll').scrollTop=y
 }
@@ -101,4 +109,3 @@ modal.addEventListener('click',e=>{if(e.target===modal){const r=modal.getBoundin
 if(/^#(0[1-46-9]|10|11)$/.test(location.hash))startItem(location.hash.slice(1))
 if(location.hash==='#mix')mix()
 if(location.hash==='#now')action('old')
-
