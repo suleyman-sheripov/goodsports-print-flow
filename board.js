@@ -1,77 +1,64 @@
-const board=$('board'),modal=$('modal'),picker=$('chooser')
-const W=440,X=542,Y=865,H=572
+const board=$('board'),picker=$('chooser')
+const W=504,X=620,Y=1130,H=746
 const bounds=()=>board.getBoundingClientRect()
-const nextName=(f,j)=>buttonText[f.steps[j+1]]
 function preview(){return '<div class="compare">'+crest+'<div class="blur">'+crest+'</div><u>‹ ›</u></div>'}
-function miniShop(s){
-return '<div class="pgrid">'+short.map((name,i)=>'<div>'+pic(i)+'<span>'+name+'</span><b>'+cash(cost[i])+'</b></div>').join('')+'</div>'
-}
-function mock(f,j){
-const k=f.steps[j],i=defaultSku(f.index),teamOrder=f.steps.includes('team'),label=nextName(f,j)
-const call=t=>'<b class="cta">'+t+'</b>'
-const row=(x,n=1)=>'<div class="lineitem">'+pic(x)+'<span>'+short[x]+(n>1?' × '+n:'')+'</span><strong>'+cash(cost[x]*n)+'</strong></div>'
-const cells=()=>[0,1,2,3,4,5].map(x=>'<div>'+pic(x)+short[x]+'</div>').join('')
-const check=t=>'<div class="todo"><u>'+ic('tick')+'</u>'+t+'</div>'
-const total=teamOrder?'354,00 BYN':cash(cost[i])
-const top='<div class="headmini"><img src="logo.svg" alt=""><span>Нанесение</span>'+ic('bag')+'</div>'
-let inner=''
-switch(k){
-case 'catalog':case 'banner':case 'places':
-inner='<h3>'+(k==='places'?'Где печатаем?':'Нанесение')+'</h3>'+(k==='banner'?'<div class="alert">Только по готовому макету</div>':'')+(k==='places'?'<div class="places">'+cells()+'</div>':miniShop())+call(label);break
-case 'detail':case 'ready':
-inner='<div class="selpic">'+pic(i)+'<div><strong>Герб команды<br>на футболку</strong><p>5–7 рабочих дней</p><b>'+cash(cost[i])+'</b></div></div>'+(k==='detail'?'<div class="alert"><b>Нужен готовый макет</b><br>Чёткий логотип, лучше в векторе.<br>Не подбираем цвет и размер.</div>':'<b>Что у вас уже есть?</b><div class="twice"><span>Фото</span><span>Готовый макет</span></div>')+call(label);break
-case 'popup':inner=miniShop()+'<div class="shade"><div><h3>Услуга в корзине</h3><p>Печатаем по готовому макету. Размер, цвет и шрифт указываете вы.</p>'+call('Перейти в корзину')+'</div></div>';break
-case 'basket':case 'list':
-inner='<h3>Ваш заказ</h3>'+(teamOrder?[0,1,3].map(x=>row(x,12)).join(''):row(i))+(k==='list'?'<div class="todolist"><b>Что подготовить</b>'+check('Готовый макет')+check('Размер и цвет')+'</div>':'')+'<div class="subtotal">Итого <b>'+total+'</b></div>'+(label?call(label):'<div class="okbar">'+ic('tick')+' В корзине</div>');break
-case 'placed':inner='<div class="centered"><i>'+ic('tick')+'</i><h3>Заказ оформлен</h3><p>Перед печатью мы пришлём<br>макет на согласование.</p></div>'+(label?call(label):'');break
-case 'compare':inner='<div class="pm">'+preview()+'</div><div class="subtotal">Скриншот <b>Вектор</b></div>'+call(label);break
-case 'file':inner='<h3>Проверить формат</h3><div class="filemock">'+ic('upload')+'Выбрать файл</div><p>CDR, PDF, EPS, JPG, TIFF, PSD</p>'+call(label);break
-case 'team':inner='<h3>Нанесение на команду</h3><div class="squad">'+[0,1,3].map(x=>pic(x)).join('')+'</div><div class="subtotal">Игроков <b>−　12　+</b></div><div class="subtotal">Итого <b>354,00 BYN</b></div>'+call('В корзину');break
-case 'proof':inner='<h3>Проверьте номер</h3><div class="selpic">'+pic(1)+'<div>В заявке<strong>01</strong>На макете <strong>10</strong></div></div><div class="twice"><span>Есть ошибка</span><span>Всё верно</span></div>';break
-case 'feedback':inner='<div class="centered">'+ic('info')+'<h3>Нужно исправление</h3><p>В заявке номер 01, на макете 10.</p><div class="alert">Печать ждёт согласования</div></div>';break
-case 'memo':inner='<h3>Памятка к заказу</h3>'+row(i)+'<div class="todolist">'+check('Готовый макет')+check('Чёткий логотип')+check('Размер и цвет')+'</div>'+call('Скачать памятку');break
-}
-return top+'<div class="pbody p-'+k+'">'+inner+'</div>'
-}
+const issues=[
+ ['Условия легко пропустить','Кнопка «В корзину» доступна сразу. Покупатель может пропустить карточку услуги.'],
+ ['Непонятно, что подготовить','Сайт просит выбрать UNI, но не объясняет, что для печати нужен готовый макет с размером, цветом и шрифтом.'],
+ ['Условия оплаты расходятся','Карточка обещает оплату при получении. В корзине нет предупреждения, что для печати нужна 100% предоплата.']
+]
+const risks=['','Для нескольких нанесений придётся повторить выбор.','Быстрое добавление из каталога всё ещё позволяет пропустить подсказку.','При заказе нескольких услуг окно может надоесть.','По одному примеру сложно оценить качество своего файла.','Подходящее расширение ещё не гарантирует качество печати.','Покупатель узнаёт о макете только в корзине.','На этом этапе неподходящий файл уже может задержать заказ.','Для разных наборов услуг придётся считать игроков отдельно.','Покупатель может пролистать блок с условиями.','Клиент узнаёт подробности уже после оформления.','При быстрой покупке из каталога видны только общие условия.','Дополнительные шаги замедляют заказ с готовым файлом.','Условия повторяются на нескольких шагах.','Для каждого игрока нужно отдельно сверить фамилию и номер.']
 const flowW=f=>(f.steps.length-1)*X+W
 const allParts=[]
 for(const f of flows){
-const id=f.index
-allParts.push({id:'title'+id,x:0,y:id*Y,w:flowW(f),html:'<div class="flowtitle"><small>'+type(id)+' '+num(id)+'</small><h2>'+f.title+'</h2><p>'+f.summary+'</p></div>'})
-f.steps.forEach((k,j)=>{
-let arrow=j?'<div class="arrow"><span>'+(f.steps[j-1]==='popup'?'Перейти':goLabel[k])+'</span><svg width="86" height="22" viewBox="0 0 86 22"><path d="M1 11H82M73 2l9 9-9 9" stroke="currentColor" fill="none" stroke-width="2.6"/></svg></div>':''
-allParts.push({id:'s'+id+'-'+j,x:X*j,y:Y*id+127,w:W,html:arrow+'<button class="screen" data-flow="'+id+'" data-step="'+j+'"><div class="steptitle"><span>'+ (j+1)+'</span>'+stage[k]+ic('up')+'</div><div class="window">'+mock(f,j)+'</div></button>'})
-})
+ const id=f.index
+ allParts.push({id:'title'+id,x:0,y:id*Y,w:flowW(f),html:'<div class="flowtitle"><small>'+type(id)+' '+num(id)+'</small><h2>'+f.title+'</h2><p>'+f.summary+'</p></div>'})
+ f.steps.forEach((k,j)=>{
+ setupFlow(id,j)
+ const arrow=j?'<div class="arrow"><span>'+(f.steps[j-1]==='popup'?'Перейти':goLabel[k])+'</span><svg width="86" height="22" viewBox="0 0 86 22"><path d="M1 11H82M73 2l9 9-9 9" stroke="currentColor" fill="none" stroke-width="2.6"/></svg></div>':''
+ const content=page().replace(/ id="/g,' data-ref="')
+ const label=stage[k]
+ const screen='<div class="screen"><div class="steptitle"><span>'+(j+1)+'</span>'+label+ic('up')+'</div><div class="window w-'+k+'"><div class="pagePreview" inert aria-hidden="true">'+content+'</div></div><button class="hit" aria-label="Открыть · '+label+'" data-flow="'+id+'" data-step="'+j+'"></button></div>'
+ const note=!id?'<div class="issue"><b>'+(j+1)+'. '+issues[j][0]+'</b><p>'+issues[j][1]+'</p></div>':''
+ allParts.push({id:'s'+id+'-'+j,x:X*j,y:Y*id+127,w:W,html:arrow+screen+note})
+ })
+ if(id)allParts.push({id:'risk'+id,x:0,y:Y*id+(['banner','catalog'].includes(f.steps[0])?700:520),w:flowW(f),html:'<div class="limit"><b>Риск</b> '+risks[id]+'</div>'})
 }
-picker.innerHTML=[0,10].map((n,k)=>'<optgroup label="'+(k?'Комбинации':'Отдельные решения')+'">'+flows.slice(n,k?14:10).map(f=>'<option value="'+f.index+'">'+num(f.index)+' · '+f.title+'</option>').join('')+'</optgroup>').join('')
-const hashIndex=()=>Math.max(0,Math.min(13,Number(location.hash.match(/^#flow-(\d+)$/)?.[1]||1)-1))
+picker.innerHTML=[0,1,11].map((n,k)=>'<optgroup label="'+['Действующий сайт','Отдельные решения','Комбинации'][k]+'">'+flows.slice(n,[1,11,15][k]).map(f=>'<option value="'+f.index+'">'+num(f.index)+' · '+f.title+'</option>').join('')+'</optgroup>').join('')
+const hashIndex=()=>Math.max(0,Math.min(14,Number(location.hash.match(/^#flow-(\d+)$/)?.[1]||0)))
 let active=hashIndex(),engine=null,v={x:0,y:0,zoom:1}
 function mark(i){
  active=i;picker.value=i
- document.querySelectorAll('.switch button').forEach((a,j)=>a.classList.toggle('on',j===Number(i>=10)))
- for(const [a,off] of [['prior',i===0],['after',i===13]])document.querySelector('[data-act="'+a+'"]').disabled=off
+ document.querySelector('[data-act=play]').innerHTML=ic('play')+(i?'Пройти флоу':'Смотреть снимки')
+ document.querySelectorAll('.switch button').forEach((a,j)=>a.classList.toggle('on',j===(i===0?0:i<11?1:2)))
+ for(const [a,off] of [['prior',i===0],['after',i===14]])document.querySelector('[data-act="'+a+'"]').disabled=off
 }
 function paint(p){v=p
-board.style.backgroundSize=24*p.zoom+'px '+24*p.zoom+'px'
+const gap=Math.min(92,Math.max(32,44*p.zoom))
+const opacity=Math.min(.14,Math.max(0,(p.zoom-.48)*.24))
+board.style.setProperty('--reading',String(Math.min(1.48,Math.max(1,.74/p.zoom))))
+board.style.backgroundImage=opacity?'radial-gradient(circle,rgba(60,77,64,'+opacity+') .85px,transparent 1.15px)':'none'
+board.style.backgroundSize=gap+'px '+gap+'px'
 board.style.backgroundPosition=p.x+'px '+p.y+'px'
 $('scale').textContent=Math.round(p.zoom*100)+'%'
 if(!engine&&$('paper'))$('paper').style.transform='translate('+p.x+'px,'+p.y+'px) scale('+p.zoom+')'
 let center=(board.clientHeight/2-p.y)/p.zoom
-let nearest=Math.max(0,Math.min(13,Math.round((center-H/2)/Y)))
+let nearest=Math.max(0,Math.min(14,Math.round((center-H/2)/Y)))
 if(nearest!==active)mark(nearest)
 }
 function viewport(p,ms=0){if(engine)engine.setViewport(p,{duration:ms});else paint(p)}
 function home(fit=false,ms=0){
 let {width:w,height:h}=bounds(),width=flowW(flows[active])
-let z=Math.max(.15,Math.min(1.35,(h-50)/H,(w- (w<700?30:82))/(w<940&&!fit?W:width)))
-let x=Math.max(15,(w-width*z)/2),y=(h-H*z)/2-active*Y*z
-if(w<940){z=Math.min(z,(h-24)/(H+80));x=Math.max(12,(w-(fit?width:W)*z)/2);y=(h-(H-76)*z)/2-active*Y*z}
+let height=!active?805:flows[active].steps[0]==='banner'?785:!['banner','catalog'].includes(flows[active].steps[0])?610:H
+let z=Math.max(.15,Math.min(1.35,(h-44)/height,(w- (w<700?30:82))/(w<940&&!fit?W:width)))
+let x=Math.max(15,(w-width*z)/2),y=(h-height*z)/2-active*Y*z
+if(w<940){z=Math.min(z,(h-24)/(height+85));x=Math.max(12,(w-(fit?width:W)*z)/2);y=(h-(height-85)*z)/2-active*Y*z}
 viewport({zoom:z,x,y},ms)
 }
-function selectFlow(n){let i=Math.max(0,Math.min(13,n));mark(i);home();try{history.replaceState(null,'','#flow-'+(i+1))}catch{}}
+function selectFlow(n){let i=Math.max(0,Math.min(14,n));mark(i);home();try{history.replaceState(null,'','#flow-'+i)}catch{}}
 picker.onchange=()=>selectFlow(+picker.value)
 window.addEventListener('hashchange',()=>selectFlow(hashIndex()))
-function zoomTo(z,x=innerWidth/2,y=board.clientHeight/2){z=Math.max(.15,Math.min(z,2.25));viewport({x:x-(x-v.x)*z/v.zoom,y:y-(y-v.y)*z/v.zoom,zoom:z})}
+function zoomTo(z,x=innerWidth/2,y=board.clientHeight/2){z=Math.max(.15,Math.min(z,4));viewport({x:x-(x-v.x)*z/v.zoom,y:y-(y-v.y)*z/v.zoom,zoom:z})}
 mark(active)
 function nativeBoard(){board.innerHTML='<div id="paper">'+allParts.map(n=>'<div style="position:absolute;width:'+n.w+'px;left:'+n.x+'px;top:'+n.y+'px">'+n.html+'</div>').join('')+'</div>';home()}
 nativeBoard()
@@ -97,13 +84,24 @@ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();selectFlow(active+
 if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();viewport({...v,x:v.x+(e.key==='ArrowRight'?-1:1)*X*v.zoom},150)}})
 document.addEventListener('click',e=>{
 const a=e.target.closest('button');if(!a||a.disabled)return
-if(modal.contains(a)){action(a.dataset.act);return}
+if(modal.contains(a)){
+ if(a.dataset.act==='magnify'){
+ const box=a.getBoundingClientRect(),scroll=modal.querySelector('.scroll')
+ const x=e.detail?(e.clientX-box.x)/box.width:.5,y=e.detail?(e.clientY-box.y)/box.height:.5
+ action('magnify')
+ scroll.scrollLeft=x*a.offsetWidth-scroll.clientWidth/2
+ scroll.scrollTop=y*a.offsetHeight-scroll.clientHeight/2
+ return
+ }
+ action(a.dataset.act);return
+}
 if(board.contains(a)&&moving&&!engine){moving=false;return}
 let {act,flow,step}=a.dataset
 if(flow!==undefined)return startFlow(+flow,+step)
 if(act==='play')return startFlow(active,0)
-if(act==='home'||act==='single')selectFlow(0)
-if(act==='combos')selectFlow(10)
+if(act==='home')selectFlow(0)
+if(act==='single')selectFlow(1)
+if(act==='combos')selectFlow(11)
 if(act==='prior'||act==='after')selectFlow(active+(act==='after'?1:-1))
 if(act==='reset')home(true)
 if(act==='plus'||act==='minus')zoomTo(v.zoom*(act==='plus'?1.25:.8))
