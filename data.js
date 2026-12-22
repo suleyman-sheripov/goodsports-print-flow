@@ -32,6 +32,6 @@ const flows=[
 const stage={liveCatalog:'Каталог «Нанесение»',liveProduct:'Карточка услуги',liveCart:'Корзина',catalog:'Обычный каталог',places:'Выбор места на форме',detail:'Выбранная услуга',ready:'Карточка услуги',basket:'Корзина',popup:'Всплывающее окно',compare:'Сравнение качества',file:'Проверка файла',list:'Корзина с чек-листом',placed:'Заказ оформлен',proof:'Проверка макета',feedback:'Ответ по макету',team:'Калькулятор команды',banner:'Каталог с условиями',memo:'Памятка к заказу'}
 const goLabel={liveProduct:'Открыть',liveCart:'В корзину',detail:'Выбрать',ready:'Открыть',basket:'В корзину',popup:'В корзину',file:'Проверить',compare:'Сравнить',list:'В корзину',placed:'Оформить',proof:'Сверить',feedback:'Ответить',memo:'Сохранить'}
 const num=i=>String(i).padStart(2,'0')
-const type=i=>i===0?'Флоу':i<=10?'Решение':'Комбинация'
+const type=i=>i===0?'Флоу':i<=10?'Решение':i<15?'Комбинация':'Вариант '+num(i-14)+' · Флоу'
 const defaultSku=i=>[7,8,14].includes(i)?1:0
 const buttonText={detail:'Выбрать услугу',ready:'Открыть карточку',basket:'В корзину',popup:'В корзину',file:'Проверить файл',compare:'Сравнить качество',list:'В корзину',placed:'Оформить заказ',proof:'Проверить макет',feedback:'Посмотреть ответ',memo:'Открыть памятку'}

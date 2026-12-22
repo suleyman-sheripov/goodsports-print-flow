@@ -16,22 +16,22 @@ for(const f of flows){
  f.steps.forEach((k,j)=>{
  setupFlow(id,j)
  const arrow=j?'<div class="arrow"><span>'+(f.steps[j-1]==='popup'?'Перейти':goLabel[k])+'</span><svg width="86" height="22" viewBox="0 0 86 22"><path d="M1 11H82M73 2l9 9-9 9" stroke="currentColor" fill="none" stroke-width="2.6"/></svg></div>':''
- const content=page().replace(/ id="/g,' data-ref="')
+ const content=f.studio?studioFrame(f,j,true):page().replace(/ id="/g,' data-ref="')
  const label=stage[k]
  const screen='<div class="screen"><div class="steptitle"><span>'+(j+1)+'</span>'+label+ic('up')+'</div><div class="window w-'+k+'"><div class="pagePreview" inert aria-hidden="true">'+content+'</div></div><button class="hit" aria-label="Открыть · '+label+'" data-flow="'+id+'" data-step="'+j+'"></button></div>'
- const note=!id?'<div class="issue"><b>'+(j+1)+'. '+issues[j][0]+'</b><p>'+issues[j][1]+'</p></div>':''
+ const note=f.studio?studioNote(f,j):!id?'<div class="issue"><b>'+(j+1)+'. '+issues[j][0]+'</b><p>'+issues[j][1]+'</p></div>':''
  allParts.push({id:'s'+id+'-'+j,x:X*j,y:Y*id+127,w:W,html:arrow+screen+note})
  })
- if(id)allParts.push({id:'risk'+id,x:0,y:Y*id+(['banner','catalog'].includes(f.steps[0])?700:520),w:flowW(f),html:'<div class="limit"><b>Риск</b> '+risks[id]+'</div>'})
+ if(id&&!f.studio)allParts.push({id:'risk'+id,x:0,y:Y*id+(['banner','catalog'].includes(f.steps[0])?700:520),w:flowW(f),html:'<div class="limit"><b>Риск</b> '+risks[id]+'</div>'})
 }
-picker.innerHTML=[0,1,11].map((n,k)=>'<optgroup label="'+['Действующий сайт','Отдельные решения','Комбинации'][k]+'">'+flows.slice(n,[1,11,15][k]).map(f=>'<option value="'+f.index+'">'+num(f.index)+' · '+f.title+'</option>').join('')+'</optgroup>').join('')
-const hashIndex=()=>Math.max(0,Math.min(14,Number(location.hash.match(/^#flow-(\d+)$/)?.[1]||0)))
+picker.innerHTML=[0,1,11,15].map((n,k)=>'<optgroup label="'+['Действующий сайт','Отдельные решения','Комбинации','Первые 8 вариантов'][k]+'">'+flows.slice(n,[1,11,15,flows.length][k]).map(f=>'<option value="'+f.index+'">'+num(f.index)+' · '+f.title+'</option>').join('')+'</optgroup>').join('')
+const hashIndex=()=>Math.max(0,Math.min(flows.length-1,Number(location.hash.match(/^#flow-(\d+)$/)?.[1]||0)))
 let active=hashIndex(),engine=null,v={x:0,y:0,zoom:1}
 function mark(i){
  active=i;picker.value=i
  document.querySelector('[data-act=play]').innerHTML=ic('play')+(i?'Пройти флоу':'Смотреть снимки')
- document.querySelectorAll('.switch button').forEach((a,j)=>a.classList.toggle('on',j===(i===0?0:i<11?1:2)))
- for(const [a,off] of [['prior',i===0],['after',i===14]])document.querySelector('[data-act="'+a+'"]').disabled=off
+ document.querySelectorAll('.switch button').forEach((a,j)=>a.classList.toggle('on',j===(i===0?0:i<11?1:i<15?2:3)))
+ for(const [a,off] of [['prior',i===0],['after',i===flows.length-1]])document.querySelector('[data-act="'+a+'"]').disabled=off
 }
 function paint(p){v=p
 const gap=Math.min(92,Math.max(32,44*p.zoom))
@@ -43,19 +43,19 @@ board.style.backgroundPosition=p.x+'px '+p.y+'px'
 $('scale').textContent=Math.round(p.zoom*100)+'%'
 if(!engine&&$('paper'))$('paper').style.transform='translate('+p.x+'px,'+p.y+'px) scale('+p.zoom+')'
 let center=(board.clientHeight/2-p.y)/p.zoom
-let nearest=Math.max(0,Math.min(14,Math.round((center-H/2)/Y)))
+let nearest=Math.max(0,Math.min(flows.length-1,Math.round((center-H/2)/Y)))
 if(nearest!==active)mark(nearest)
 }
 function viewport(p,ms=0){if(engine)engine.setViewport(p,{duration:ms});else paint(p)}
 function home(fit=false,ms=0){
 let {width:w,height:h}=bounds(),width=flowW(flows[active])
-let height=!active?805:flows[active].steps[0]==='banner'?785:!['banner','catalog'].includes(flows[active].steps[0])?610:H
+let height=flows[active].studio?685:!active?805:flows[active].steps[0]==='banner'?785:!['banner','catalog'].includes(flows[active].steps[0])?610:H
 let z=Math.max(.15,Math.min(1.35,(h-44)/height,(w- (w<700?30:82))/(w<940&&!fit?W:width)))
 let x=Math.max(15,(w-width*z)/2),y=(h-height*z)/2-active*Y*z
 if(w<940){z=Math.min(z,(h-24)/(height+85));x=Math.max(12,(w-(fit?width:W)*z)/2);y=(h-(height-85)*z)/2-active*Y*z}
 viewport({zoom:z,x,y},ms)
 }
-function selectFlow(n){let i=Math.max(0,Math.min(14,n));mark(i);home();try{history.replaceState(null,'','#flow-'+i)}catch{}}
+function selectFlow(n){let i=Math.max(0,Math.min(flows.length-1,n));mark(i);home();try{history.replaceState(null,'','#flow-'+i)}catch{}}
 picker.onchange=()=>selectFlow(+picker.value)
 window.addEventListener('hashchange',()=>selectFlow(hashIndex()))
 function zoomTo(z,x=innerWidth/2,y=board.clientHeight/2){z=Math.max(.15,Math.min(z,4));viewport({x:x-(x-v.x)*z/v.zoom,y:y-(y-v.y)*z/v.zoom,zoom:z})}
@@ -101,6 +101,7 @@ if(flow!==undefined)return startFlow(+flow,+step)
 if(act==='play')return startFlow(active,0)
 if(act==='home')selectFlow(0)
 if(act==='single')selectFlow(1)
+if(act==='studio')selectFlow(studioBase)
 if(act==='combos')selectFlow(11)
 if(act==='prior'||act==='after')selectFlow(active+(act==='after'?1:-1))
 if(act==='reset')home(true)

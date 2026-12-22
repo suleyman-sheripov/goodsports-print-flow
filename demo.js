@@ -87,6 +87,7 @@ function page(){
  return '<div class="sitepage">'+(full?'':mast)+'<div class="demo kind-'+key+'">'+bread+screens[key]()+'</div></div>'
 }
 function render(){
+ if(flow.studio)return studioDemo()
  let end=!following(),live=flow.index===0
  const title='<span class="tag">'+num(flow.index)+'</span>'+flow.title
  const caption=live?'Снимок сайта · Нажмите для увеличения':'Демо · Ничего не отправляется'
@@ -98,6 +99,7 @@ if($('players')){$('players').oninput=e=>{let n=+e.target.value;if(Number.isInte
 }
 
 function action(a){
+ if(flow.studio)return studioMove(a)
  if(!a)return
  if(a==='magnify'){modal.querySelector('.zoomPhoto').classList.toggle('magnified');return}
  if(a==='close')return modal.close()
