@@ -6,6 +6,25 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23161717'/%3E%3Cpath d='M6 22l6-13h6l-6 13zm9 0 6-13h6l-6 13z' fill='%23c1ed3f'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reactflow@11.11.4/dist/style.css">
 <link rel="stylesheet" href="style.css?v=4">
+<style>
+.switch .original-tab{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;padding:9px 14px;font-size:15px;line-height:1.2;font-weight:600;text-decoration:none;background:#e4f6b6;color:#1b2811;border-radius:9px}
+.original-tab svg{width:16px;height:16px}
+.switch .original-tab:hover{background:#d3f27a}
+@media(max-width:1140px){footer>p{display:none}}
+@media(max-width:740px){
+ .switch .original-tab{font-size:12px;padding:10px 8px;gap:3px}
+ .original-tab svg{height:13px;width:13px}
+}
+@media(max-width:514px){
+ :root{--bottom:98px}
+ footer{flex-direction:column;justify-content:center;gap:3px}
+ .switch{width:100%;max-width:420px;justify-content:space-between}
+ .switch button,.switch .original-tab{font-size:clamp(11px,3.2vw,14px);padding:11px 3px;flex:auto}
+ .zoom button{width:43px;height:30px}
+ .zoom #scale{width:55px}
+}
+@media(max-width:360px){.original-tab svg{display:none}}
+</style>
 </head><body>
 <header>
 <button class="brand" data-act="home" aria-label="Первый флоу"><img src="logo.svg" alt="GoodSports"></button>
@@ -15,7 +34,8 @@
 <main id="map"><div id="board" aria-label="Сценарии заказа нанесения"></div></main>
 <footer><div class="zoom"><button data-act="minus" aria-label="Уменьшить">−</button><button id="scale" data-act="reset" title="Вписать флоу">100%</button><button data-act="plus" aria-label="Увеличить">+</button><button data-act="reset" aria-label="Вписать флоу" title="Вписать флоу"><i data-i="fit"></i></button></div>
 <p>Перетащите холст или нажмите на экран</p>
-<div class="switch"><button data-act="home">Сейчас</button><button data-act="single">Решения</button><button data-act="combos">Комбинации</button></div></footer>
+<div class="switch"><button data-act="home">Сейчас</button><button data-act="single">Решения</button><button data-act="combos">Комбинации</button>
+<a class="original-tab" href="GoodSports-Studio.html" target="_blank" rel="noopener" aria-label="Первые 8 вариантов — открыть оригинал в новой вкладке">Первые 8 вариантов<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg></a></div></footer>
 <dialog id="modal"></dialog>
 <script src="originals.js"></script><script src="data.js?v=4"></script><script src="demo.js?v=4"></script><script src="board.js?v=4"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
